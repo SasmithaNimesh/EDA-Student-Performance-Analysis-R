@@ -1,0 +1,292 @@
+---
+title: "Exploritory Data Analysis"
+author: "Sasmitha Nimesh"
+date: "2025-09-18"
+output: html_document
+---
+```{r}
+#Import Data
+data <- read.csv("DataSet.csv", header = TRUE)
+View(data)
+```
+
+```{r}
+# Quick look at data
+head(data)
+str(data)
+summary(data)
+
+# Pre-processing examples
+# Remove NA values
+data <- na.omit(data)
+
+
+```
+
+```{r}
+#Loading Library Packages 
+library(dplyr)
+library(ggplot2)
+```
+```{r}
+colnames(data)
+```
+```{r}
+
+colSums(is.na(data))
+CW01<-na.omit(data)
+str(data)
+```
+
+```{r}
+#Attach data
+attach(data)
+```
+
+```{r}
+#Data manipulation and Pre-processing
+
+data$gender=as.factor(data$gender)
+data$NationalITy=as.factor(data$NationalITy)
+data$PlaceofBirth=as.factor(data$PlaceofBirth)
+data$StageID=as.factor(data$StageID)
+data$GradeID=as.factor(data$GradeID)
+data$SectionID=as.factor(data$SectionID)
+data$Topic=as.factor(data$Topic)
+data$Semester=as.factor(data$Semester)
+data$Relation=as.factor(data$Relation)
+data$raisedhands=as.numeric(data$raisedhands)
+data$VisITedResources=as.numeric(data$VisITedResources)
+data$AnnouncementsView=as.numeric(data$AnnouncementsView)
+data$Discussion=as.numeric(data$Discussion)
+data$ParentAnsweringSurvey=as.factor(data$ParentAnsweringSurvey)
+data$ParentschoolSatisfaction=as.factor(data$ParentschoolSatisfaction)
+data$StudentAbsenceDays=as.factor(data$StudentAbsenceDays)
+data$Class=as.factor(data$Class)
+
+str(data)
+
+```
+```{r}
+summary(data)
+```
+
+```{r}
+#Data Visualization
+
+# 01 - Gender(Bar Charts)
+plot(data$gender ,col=rainbow(3) ,main="Bar chart of Gender")
+abline(h=0)
+```
+```{r}
+#02 - Nationality (Bar Chart)
+plot(data$NationalITy,
+     col=rainbow(6),
+     main="Bar chart of Nationality")
+abline(h=0)
+```
+```{r}
+#03 - Class by Gender (Bar Chart)
+
+ggplot(data, aes(x = Class, fill = gender)) +
+  geom_bar(position = "dodge") +
+  labs(title = "Bar Graph of Class by gender", 
+       x = "Class", y = "Count") +
+  scale_fill_brewer(palette = "Set2")
+
+```
+
+
+```{r}
+#04- Stage ID (Pie chart)
+StageID.freq=table(StageID)
+pie(StageID.freq ,
+    col=rainbow(4),
+    main="Pie chart of Stage ID")
+
+```
+```{r}
+#05- Parent School Satisfaction( Pie chart )
+ParentschoolSatisfaction.freq=table(ParentschoolSatisfaction)
+pie(ParentschoolSatisfaction.freq,
+    col=rainbow(5) , 
+    main = "Pie chart of Parents Satisfaction on School")
+```
+```{r}
+#06- Raise hands ( Histogram )
+hist(data$raisedhands,
+     col ="brown",
+     border="white",
+     main="Hostogram of Raise Hands",
+     xlab = "Number of raised hands" )
+abline(h=0)
+```
+```{r}
+#07 - Stage ID by Gender (Box plot )
+boxplot(Discussion~StageID,
+        data=data,col= rainbow(5),
+        main="Boxplot of Stage ID by Gender",
+        xlab = "Stage ID",ylab = "Discussion Score")
+
+```
+```{r}
+#08 - Scatter plot
+
+plot(data$VisITedResources,
+     data$raisedhands,pch=5,col="darkblue",
+     main="Scatter Plot", 
+     xlab = "Visited Resources" ,ylab = "Raised Hands")
+```
+
+```{r}
+#Descriptive Statistics
+
+### Mean , Median ,Standard Deviation of Discussion
+mean(data$Discussion,na.rm = TRUE)
+median(data$Discussion,na.rm = TRUE)
+sd(data$Discussion,na.rm = TRUE)
+
+```
+```{r}
+# Quartiles
+
+quantile(data$Discussion,na.rm = TRUE)
+
+#Quartile Range
+
+IQR(data$Discussion,na.rm = TRUE)
+
+```
+
+```{r}
+
+### Mean , Median ,Standard Deviation of raised Hands
+
+mean(data$raisedhands,na.rm = TRUE)
+median(data$raisedhands,na.rm = TRUE)
+sd(data$raisedhands,na.rm = TRUE)
+```
+```{r}
+# Quartiles
+
+quantile(data$raisedhands,na.rm = TRUE)
+
+#Quartile Range
+
+IQR(data$raisedhands,na.rm = TRUE)
+```
+
+```{r}
+### Mean , Median ,Standard Deviation of Announcement views
+
+mean(data$AnnouncementsView,na.rm = TRUE)
+median(data$AnnouncementsView,na.rm = TRUE)
+sd(data$AnnouncementsView,na.rm = TRUE)
+
+```
+
+```{r}
+# Quantiles
+
+quantile(data$AnnouncementsView,na.rm = TRUE)
+
+#Quantile Range
+
+IQR(data$AnnouncementsView,na.rm = TRUE)
+```
+```{r}
+# Objective 1: Descriptive Stat of Resource visit.
+summary(data$VisITedResources)
+ggplot(data, aes(x = VisITedResources)) + 
+  geom_histogram(fill="steelblue", color="white", bins=20) +
+  labs(title="Distribution of Resource Usage", x="Visits", y="Frequency")
+```
+The mean number of resources visited : 54.8
+The median number of resources visited : 65.0
+
+This difference suggests the data is left-skewed, meaning while many students are highly engaged, a significant portion of the class has very low engagement, pulling the average down.
+```{r}
+#Objective 2: T-test - Resources Usage with Gender
+t.test(VisITedResources ~ gender, data = data)
+
+```
+Null hypothesis (H₀):
+There is no difference in mean resource usage between genders.
+
+Alternative hypothesis (H₁):
+There is a significant difference in mean resource usage between genders.
+
+Result : 
+p < 0.05
+
+Conclusion:
+Because the p-value (1.753e-06) is less than the significant level (0.05), we reject the null hypothesis.On average, female students visit resources significantly more than male students.
+
+```{r}
+ggplot(data, aes(x = gender, y = VisITedResources, fill=gender)) +
+  geom_boxplot() + labs(title="Resource Use by Gender")
+```
+```{r}
+#Objective 3: Correlation
+cor.test(data$VisITedResources, data$raisedhands)
+```
+
+Null Hypothesis : 
+There is no significant linear relationship between the number of times a student raises their hand and the number of times they visit resources.
+
+Alternative Hypothesis : 
+There is a significant linear relationship between the number of times a student raises their hand and the number of times they visit resources .
+
+Results:
+Correlation Coefficient: 0.6916
+P-value: 0.05
+
+Conclusion:
+Since the p-value (2.2e-16) is much less than our significant level of 5%, we Reject the Null Hypothesis 
+
+
+
+```{r}
+#Objective 4: ANOVA Test: Resource Usage vs. Grades
+# Compare the average 'VisITedResources' across the three grade classes (L, M, H).
+
+anova_model <- aov(VisITedResources ~ Class, data = data)
+
+summary(anova_model)
+```
+Null Hypothesis : Resource usage is the same for Low, Middle, and High classes.(Low, Middle, High).
+
+Alternative Hypothesis : Resource usage differs between classes.
+
+Results: p < 0.05. 
+The One-Way ANOVA test revealed a statistically significant difference in resource usage between the academic classes
+
+Conclusion:
+Because the p value(2e-16) is less than the significant level(0.05) we reject the null hypothesis with 5% of significant level The data confirms that student Grades/classes are strongly linked to engagement. Students who achieve "High" grades interact with course materials significantly more often than those with "Low" grades.
+
+```{r}
+# Run Tukey Honestly Significant Difference Test
+tukey_result <- TukeyHSD(anova_model)
+print(tukey_result)
+```
+P-adj = 0: 
+  The probability of the difference happening by luck is effectively zero. All pairs (High vs   Low, High vs Mid, Mid vs Low) are significantly different.
+
+diff (L-H) = -60.42: Students in the Low class visit resources nearly 60 times less than High class students.
+
+diff (M-H) = -18.11: Students in the Middle class visit resources nearly 18 times less than High class students.
+
+diff (M-L) = +42.31: Students in the Middle class visit resources nearly 42 times more than Low class students.
+
+Conclusion:
+There is a clear, stepped hierarchy in engagement. Resource usage is not just a threshold for passing; it is a continuous driver of higher grades. Every increase in resource interaction directly corresponds to an improvement in academic class level (Low-->Middle --> High).
+
+```{r}
+ggplot(data, aes(x = Class, y = VisITedResources, fill = Class)) +
+  geom_boxplot() +
+  scale_fill_manual(values = c("L"="#E74C3C", "M"="#3498DB", "H"="#2ECC71")) +
+  labs(title = "Resource Visits by Academic Performance", 
+       x = "Academic Class", y = "Count of Resources Visited") +
+  theme_minimal()
+```
+
